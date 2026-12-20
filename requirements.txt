@@ -1,0 +1,8 @@
+# Installed on top of apache/airflow:3.4.1-python3.12 with the Airflow constraints file.
+# duckdb, boto3 and requests match the versions pinned by those constraints;
+# pyspark and pytest are not covered by them and are pinned here.
+pyspark==4.3.0
+duckdb==2.0.1
+boto3==1.43.117
+requests==2.34.2
+pytest==8.4.2
