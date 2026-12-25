@@ -465,6 +465,7 @@ La logique métier est entièrement dans `src/taxi_pipeline`. Le DAG ne fait qu'
 - **Un mois par exécution** : le DAG traite un mois passé en paramètre. Il n'y a pas de planification mensuelle ni de backfill automatique.
 - **Spark local dans le scheduler** : Spark partage les ressources du conteneur Airflow. C'est adapté au volume actuel, mais pas à des dizaines de millions de lignes.
 - **Écriture S3A avec le committer par défaut** : sur un stockage objet, le « renommage » final est une copie et n'est pas atomique. C'est acceptable sur MinIO local à ce volume. En production, on utiliserait le committer S3A *magic* ou un format de table (Iceberg, Delta).
+- **Image MinIO** : l'image officielle `minio/minio` n'est plus publiée sur Docker Hub. Le projet utilise `bitnamilegacy/minio:2025.4.22`, la même version de MinIO (avril 2025) packagée par Bitnami. Cette image est figée et ne reçoit plus de mises à jour de sécurité : acceptable en local, à remplacer en production par un stockage objet managé (S3, GCS) ou une image maintenue.
 - **Identifiants** : le pipeline utilise le compte root de MinIO, ce qui est acceptable en local uniquement.
 - **Données vivantes** : une nouvelle extraction du même mois peut différer légèrement si la ville a corrigé des données entre-temps. Le manifeste trace la date et le volume de chaque extraction.
 - **Seuils de qualité** : choix techniques raisonnables, non validés par le métier ([section 10](#10-règles-de-qualité-des-données)).
