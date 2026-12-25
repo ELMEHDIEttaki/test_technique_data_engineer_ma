@@ -93,7 +93,7 @@ def test_zero_mile_trip_is_valid(make_raw):
 def test_split_keeps_every_row(make_raw):
     flagged = parse_and_validate(
         make_raw({"trip_id": "a"}, {"trip_id": "b"}, {"trip_id": "c", "trip_seconds": "0"}), 2025, 1
-    )
+    ).cache()  # same as run_silver: keeps the validation expression out of downstream plans
     valid, rejected = split_valid_and_rejected(flagged)
 
     assert valid.count() == 2
@@ -118,7 +118,7 @@ def test_duplicates_are_removed_on_trip_id(make_raw):
             {"trip_id": "unique"},
         ),
         2025, 1,
-    )
+    ).cache()  # same as run_silver
     valid, _ = split_valid_and_rejected(flagged)
     deduplicated = deduplicate_trips(valid)
 

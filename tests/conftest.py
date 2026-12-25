@@ -64,6 +64,9 @@ def make_raw(spark):
 def make_silver(make_raw):
     """Run the Silver transformations on synthetic rows (all rows are expected to be valid)."""
     def _make_silver(*overrides: dict, year: int = 2025, month: int = 1):
-        valid, _ = split_valid_and_rejected(parse_and_validate(make_raw(*overrides), year, month))
+        # Cached like in run_silver: without it, Spark inlines the validation expression
+        # into every downstream filter and projection, and query planning blows up.
+        flagged = parse_and_validate(make_raw(*overrides), year, month).cache()
+        valid, _ = split_valid_and_rejected(flagged)
         return to_silver(deduplicate_trips(valid), year, month)
     return _make_silver

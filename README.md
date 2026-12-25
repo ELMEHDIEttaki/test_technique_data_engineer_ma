@@ -375,8 +375,10 @@ Pour écrire vos propres requêtes, ajoutez un fichier `.sql` dans `sql/`. Il po
 Les tests unitaires (pytest) portent sur de **petits jeux de données synthétiques**. Ils ne nécessitent ni téléchargement ni infrastructure : seule l'image doit être construite.
 
 ```bash
-docker compose run --rm --no-deps --entrypoint python airflow-scheduler -m pytest -v
+docker compose run --rm --no-deps --user 50000 --entrypoint python airflow-scheduler -m pytest -v
 ```
+
+`--user 50000` lance les tests avec l'utilisateur `airflow` de l'image. Avec `--entrypoint`, l'entrypoint Airflow ne s'exécute pas et n'enregistre donc pas l'UID choisi dans `AIRFLOW_UID` : sans utilisateur connu, Java n'a pas de dossier personnel et Spark ne démarre pas. Si la stack tourne déjà, `docker compose exec airflow-scheduler python -m pytest -v` fonctionne aussi.
 
 | Fichier | Ce qui est testé |
 |---|---|
